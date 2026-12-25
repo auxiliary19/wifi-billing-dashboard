@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Meta Portal - Arsip Rekapan Bulanan</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #0f172a, #1e293b); 
+            min-height: 100vh;
+            margin: 0; 
+            padding: 30px; 
+            color: #f8fafc; 
+        }
+        .header { 
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 25px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
+            margin-bottom: 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .section { 
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 25px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
+            margin-bottom: 25px;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 14px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        th { background-color: rgba(15, 23, 42, 0.6); font-weight: 600; color: #94a3b8; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+        td { color: #f1f5f9; font-size: 14px; }
+        .btn-back { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: background 0.2s; }
+        .btn-back:hover { background: #2563eb; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>📁 ARSIP REKAPAN BULANAN <span style="font-size: 14px; color: #94a3b8; font-weight: normal;">| META.NET</span></h2>
+        <div>
+            <a href="/" class="btn-back">⬅️ Kembali ke Dashboard</a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Riwayat Keuangan & Aging Report per Periode</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Bulan / Periode</th>
+                    <th>Total Pelanggan</th>
+                    <th>Lunas Bayar</th>
+                    <th>Belum Bayar</th>
+                    <th>Uang Terkumpul</th>
+                    <th>Tagihan Tertunda</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if arsip_list %}
+                    {% for arsip in arsip_list %}
+                    <tr>
+                        <td><strong>{{ arsip.bulan }}</strong></td>
+                        <td>{{ arsip.total_pelanggan }} Orang</td>
+                        <td style="color: #4ade80;">{{ arsip.lunas }} Orang</td>
+                        <td style="color: #f87171;">{{ arsip.belum }} Orang</td>
+                        <td style="color: #4ade80; font-weight: bold;">{{ arsip.terkumpul }}</td>
+                        <td style="color: #f87171; font-weight: bold;">{{ arsip.tertunda }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #94a3b8; padding: 30px;">Belum ada arsip rekapan bulan sebelumnya. Arsip akan otomatis tercatat saat Anda melakukan reset siklus bulan baru.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
