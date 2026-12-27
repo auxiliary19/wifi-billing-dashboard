@@ -1,0 +1,9 @@
+# Abaikan data pribadi/database lokal
+data_pelanggan.py
+data_arsip.py
+__pycache__/
+.env
+venv/
+.venv/
+.idea/
+.vscode/
