@@ -1,4 +1,4 @@
-# META.NET - WiFi Billing & Management Dashboard
+# BILLING - WiFi Billing & Management Dashboard
 
 Dashboard penagihan, manajemen pelanggan hotspot/WiFi, dan pencatatan keuangan bulanan yang modern menggunakan **Flask** dengan tampilan **3D Glassmorphism** yang elegan dan responsif.
 
