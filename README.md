@@ -1,23 +1,48 @@
-# WiFi Billing Dashboard (Flask)
+# META.NET - WiFi Billing & Management Dashboard
 
-Dashboard manajemen tagihan internet pelanggan berbasis web Flask & SQLite dengan tampilan modern **3D Glassmorphism & Cyber Space**.
+Dashboard penagihan, manajemen pelanggan hotspot/WiFi, dan pencatatan keuangan bulanan yang modern menggunakan **Flask** dengan tampilan **3D Glassmorphism** yang elegan dan responsif.
 
-## Fitur Utama
-- **Manajemen Pelanggan CRUD:** Tambah, Edit, Hapus, dan Filter Status Pembayaran.
-- **Sistem Pembayaran Instan:** Konfirmasi lunas dengan animasi interaktif.
-- **Statistik & Rekap Keuangan:** Total pendapatan terkumpul, piutang tertunda, dan potensi total.
-- **Arsip Bulanan & Siklus Bulan Baru:** Fitur reset siklus untuk merekap pembukuan bulanan.
-- **Dark & Light Mode:** Tombol tema otomatis dengan transisi mulus.
-- **Avatar Karakter Unik:** Generator avatar interaktif per pelanggan.
+---
 
-## Cara Menjalankan
-1. Pastikan Python sudah terinstal di komputer Anda.
-2. Install dependensi Flask:
+## 🚀 Fitur Utama
+- **Executive Dashboard**: Ringkasan total klien, status lunas, belum bayar, dan total nilai tagihan secara real-time.
+- **Daftar Nunggak**: Pengelolaan khusus pelanggan yang belum melunasi tagihan dengan fitur pelunasan langsung.
+- **Arsip Bulanan (Aging Report)**: Rekapitulasi keuangan historis per periode dengan sistem snapshot mandiri.
+- **Manajemen Pelanggan**: Tambah, edit, hapus, dan filter status pelanggan dengan mudah.
+- **Responsive 3D UI**: Tampilan antarmuka futuristik menggunakan CSS Glassmorphism dan ikon Lucide.
+
+---
+
+## 🛠️ Teknologi yang Digunakan
+- **Backend**: Python, Flask
+- **Frontend**: HTML5, CSS3 (3D Glassmorphism), JavaScript
+- **Icons & UI Effects**: Lucide Icons, SweetAlert2
+
+---
+
+## ⚙️ Cara Menjalankan Project
+
+1. **Clone Repository ini:**
+   ```bash
+   git clone https://github.com/auxiliary19/wifi-billing-dashboard.git
+   cd wifi-billing-dashboard
+   ```
+
+2. **Install Library Python yang Dibutuhkan:**
+   Pastikan Python sudah terinstal di komputermu, lalu install Flask:
    ```bash
    pip install flask
    ```
-3. Jalankan aplikasi:
+
+3. **Jalankan Aplikasi:**
    ```bash
    python app.py
    ```
-4. Buka browser dan akses: `http://127.0.0.1:5000`
+
+4. **Buka di Browser:**
+   Buka browser dan akses alamat: `http://localhost:5000`
+
+---
+
+## 📂 Struktur Data
+Project ini menggunakan file Python lokal (`data_pelanggan.py` dan `data_arsip.py`) untuk penyimpanan data lokal yang ringan dan mudah dikelola tanpa konfigurasi database SQL yang rumit. Data pribadi/klien aslimu otomatis diabaikan oleh `.gitignore` agar aman saat di-push ke GitHub.
