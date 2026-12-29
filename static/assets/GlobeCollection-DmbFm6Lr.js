@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/EnergyOrb-ChzA2Gfd.js","assets/index-CSieyLX5.js","assets/index-C77rgFP8.css"])))=>i.map(i=>d[i]);
+import{j as r,r as t,_ as n}from"./index-CSieyLX5.js";const o=t.lazy(()=>n(()=>import("./EnergyOrb-ChzA2Gfd.js"),__vite__mapDeps([0,1,2])).then(e=>({default:e.EnergyOrb})));function i({variant:e,...a}){return r.jsx(t.Suspense,{fallback:r.jsx("div",{className:"threeui-background energy-orb",style:{background:"#05030e"}}),children:r.jsx(o,{...a})})}export{i as GlobeCollection};

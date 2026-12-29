@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Pelanggan - META.NET</title>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v=7">
+</head>
+<body>
+
+    <!-- Sidebar 3D -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">
+            <span class="sidebar-text-label">META.NET</span>
+        </div>
+        <div class="sidebar-toggle-wrap">
+            <button onclick="toggleSidebar()" class="btn-toggle" title="Toggle Sidebar">
+                <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-label">Utama</div>
+            <a href="/" title="Executive Dashboard"><i data-lucide="layout-dashboard" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Executive Dashboard</span></a>
+                        <a href="/pelanggan" class="active" title="Daftar Pelanggan"><i data-lucide="contact" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Pelanggan</span></a>
+                        <a href="/arsip" title="Arsip Bulanan"><i data-lucide="folder-archive" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Arsip Bulanan</span></a>
+            <a href="/nunggak" title="Daftar Nunggak"><i data-lucide="alert-triangle" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Nunggak</span></a>
+<a href="/mikrotik" title="Hotspot & Voucher"><i data-lucide="wifi" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Hotspot & Voucher</span></a>
+            <a href="/pengaturan" title="Pengaturan"><i data-lucide="settings" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Pengaturan</span></a>
+
+            <a href="/logout" title="Logout"><i data-lucide="log-out" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Logout</span></a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="breadcrumb">
+                Workspace / <span>Meta.net Billing Dashboard</span>
+            </div>
+            <div class="top-actions">
+                <span id="liveClock" style="background: rgba(20, 184, 166, 0.15); color: #14b8a6; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(20,184,166,0.3);"></span>
+                <span style="background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(16,185,129,0.3);">🟢 Live</span>
+                <a href="/reset" onclick="return confirm('Yakin ingin mereset siklus bulanan?')" class="btn-3d" style="background: linear-gradient(145deg, #ef4444, #b91c1c); box-shadow: 0 6px 15px rgba(239,68,68,0.35);"><i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i> Reset Siklus</a>
+            </div>
+        </div>
+
+        <!-- Group Overview Title -->
+                <div class="overview-title">
+                    <div class="overview-label">Manajemen Pelanggan</div>
+                    <h1>Daftar Pelanggan</h1>
+                    <p>Tambah, cari, dan kelola status pembayaran seluruh pelanggan.</p>
+                </div>
+
+                <!-- Tambah Pelanggan Section 3D -->
+        <div class="section-box" style="margin-bottom: 30px;">
+            <h3 style="margin-top: 0; font-size: 16px; color: #14b8a6; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i> Tambah Pelanggan Baru
+            </h3>
+            <form action="/tambah" method="POST" style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 15px;">
+                <input type="text" name="nama" class="form-input" placeholder="Nama Pelanggan" required style="flex: 2;">
+                <input type="text" name="user" class="form-input" placeholder="Username / Password" required style="flex: 2;">
+                <input type="text" name="paket" class="form-select" style="flex: 2;" placeholder="cth. 70000 (otomatis Paket 70K)" inputmode="numeric" required>
+                <button type="submit" class="btn-3d" style="flex: 1; justify-content: center;"><i data-lucide="save" style="width: 16px; height: 16px;"></i> Simpan Data</button>
+            </form>
+        </div>
+
+        <!-- Daftar Profil Pelanggan Section 3D -->
+        <div class="section-box">
+            <div class="dashboard-toolbar">
+                <h3 style="margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="clipboard-list" style="width: 18px; height: 18px; color: #14b8a6;"></i> Daftar Profil Pelanggan
+                </h3>
+                <div class="search-box-wrap">
+                    <input type="text" id="searchPelanggan" class="search-input" placeholder="Cari nama atau ID pelanggan..." onkeyup="filterPelanggan()">
+                </div>
+            </div>
+
+            <div class="profiles-grid" id="profilesGrid">
+                {% for p in pelanggan %}
+                <div class="profile-card">
+                    <div style="width: 100%;">
+                        <div class="profile-top-wrap">
+                            <div class="profile-avatar">
+                                <i data-lucide="user" style="width: 24px; height: 24px;"></i>
+                            </div>
+                            <div class="profile-info">
+                                <h4>{{ p.nama }}{% if p.online %} <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 2px 8px; border-radius: 20px; vertical-align: middle; margin-left: 6px;">● Online</span>{% endif %}</h4>
+                                <span>ID: {{ p.user }}</span>
+                            </div>
+                        </div>
+
+                        <div class="profile-body">
+                            <div>
+                                <span style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 2px; letter-spacing: 0.5px;">PAKET</span>
+                                <strong style="font-size: 13px;">{{ p.paket.split(' (')[0] if ' (' in p.paket else p.paket }}</strong>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 2px; letter-spacing: 0.5px;">STATUS</span>
+                                {% if p.status == 'Lunas' %}
+                                    <span style="color: #10b981; font-weight: 700; font-size: 13px;">Lunas</span>
+                                {% else %}
+                                    <span style="color: #ef4444; font-weight: 700; font-size: 13px;">Belum Bayar</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%;">
+                        {% if p.status == 'Lunas' %}
+                            <button onclick="batalBayarDenganAnimasi(event, '{{ p.id }}')" class="btn-action" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);">Batal</button>
+                        {% else %}
+                            <button onclick="bayarDenganAnimasi(event, '{{ p.id }}')" class="btn-action" style="background: #10b981; color: white; border: none; box-shadow: 0 4px 12px rgba(16,185,129,0.3);">Bayar</button>
+                        {% endif %}
+                        <a href="/edit/{{ p.id }}" class="btn-action" style="background: linear-gradient(145deg, #0ea5e9, #0284c7); color: white; box-shadow: 0 4px 12px rgba(14,165,233,0.35); text-decoration: none !important;">Edit</a>
+                        <a href="/hapus/{{ p.id }}" onclick="return confirm('Yakin ingin menghapus?')" class="btn-action" style="background: linear-gradient(145deg, #f43f5e, #e11d48); color: white; box-shadow: 0 4px 12px rgba(244,63,94,0.35); text-decoration: none !important;">Hapus</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Footer Signature -->
+        <p align="center" style="color: #00a7aa; font-size: 14px; margin-top: 40px; margin-bottom: 20px;">
+            Developed with 💻 by Auxiliary<br>
+            Powered by Hermes Agent · All rights reserved
+        </p>
+    </div>
+
+    <!-- Script -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function bayarDenganAnimasi(event, id) {
+            if (event) event.preventDefault();
+            const scrollY = window.scrollY;
+            fetch('/bayar/' + id)
+            .then(res => {
+                if(res.ok) {
+                    Swal.fire({
+                        title: 'Pembayaran Berhasil!',
+                        text: 'Status diubah menjadi Lunas',
+                        icon: 'success',
+                        timer: 700,
+                        showConfirmButton: false,
+                        background: '#1e293b',
+                        color: '#f8fafc'
+                    }).then(() => {
+                        fetch(window.location.href)
+                            .then(response => response.text())
+                            .then(html => {
+                                const parser = new DOMParser();
+                                const doc = parser.parseFromString(html, 'text/html');
+                                document.getElementById('mainContent').innerHTML = doc.getElementById('mainContent').innerHTML;
+                                lucide.createIcons();
+                                window.scrollTo({ top: scrollY, behavior: 'instant' });
+                            });
+                    });
+                }
+            });
+        }
+
+        function batalBayarDenganAnimasi(event, id) {
+            if (event) event.preventDefault();
+            Swal.fire({
+                title: 'Batalkan Pembayaran?',
+                text: 'Status pelanggan akan dikembalikan menjadi Belum Bayar',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#475569',
+                confirmButtonText: 'Ya, Batalkan',
+                cancelButtonText: 'Kembali',
+                background: '#1e293b',
+                color: '#f8fafc'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const scrollY = window.scrollY;
+                    fetch('/batal_bayar/' + id)
+                    .then(res => {
+                        if(res.ok) {
+                            Swal.fire({
+                                title: 'Dibatalkan!',
+                                text: 'Status diubah menjadi Belum Bayar',
+                                icon: 'success',
+                                timer: 700,
+                                showConfirmButton: false,
+                                background: '#1e293b',
+                                color: '#f8fafc'
+                            }).then(() => {
+                                fetch(window.location.href)
+                                    .then(response => response.text())
+                                    .then(html => {
+                                        const parser = new DOMParser();
+                                        const doc = parser.parseFromString(html, 'text/html');
+                                        document.getElementById('mainContent').innerHTML = doc.getElementById('mainContent').innerHTML;
+                                        lucide.createIcons();
+                                        window.scrollTo({ top: scrollY, behavior: 'instant' });
+                                    });
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+        function filterPelanggan() {
+            let input = document.getElementById('searchPelanggan').value.toLowerCase();
+            let cards = document.getElementsByClassName('profile-card');
+            for (let i = 0; i < cards.length; i++) {
+                let text = cards[i].innerText.toLowerCase();
+                if (text.includes(input)) {
+                    cards[i].style.display = "";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            const timeString = now.toLocaleDateString('id-ID', options);
+            const clockEl = document.getElementById('liveClock');
+            if (clockEl) {
+                clockEl.innerHTML = timeString;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+            updateClock();
+            setInterval(updateClock, 1000);
+            if (localStorage.getItem('sidebar_collapsed') === 'true') {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (mainContent) mainContent.classList.add('expanded');
+            }
+            let scrollpos = localStorage.getItem('scrollpos');
+            if (scrollpos) {
+                window.scrollTo(0, parseInt(scrollpos));
+                localStorage.removeItem('scrollpos');
+            }
+        });
+    </script>
+
+
+    <nav class="mobile-bottom-nav">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="/pelanggan" class="{% if request.path.startswith('/pelanggan') %}active{% endif %}">
+            <i data-lucide="contact"></i><span>Pelanggan</span>
+        </a>
+        <a href="/arsip" class="{% if request.path.startswith('/arsip') %}active{% endif %}">
+            <i data-lucide="folder-archive"></i><span>Arsip</span>
+        </a>
+        <a href="/mikrotik" class="{% if request.path.startswith('/mikrotik') %}active{% endif %}">
+            <i data-lucide="wifi"></i><span>MikroTik</span>
+        </a>
+        <a href="/nunggak" class="{% if request.path.startswith('/nunggak') %}active{% endif %}">
+            <i data-lucide="alert-triangle"></i><span>Nunggak</span>
+        </a>
+        <a href="/pengaturan" class="{% if request.path.startswith('/pengaturan') %}active{% endif %}">
+            <i data-lucide="settings"></i><span>Atur</span>
+        </a>
+    </nav>
+
+</body>
+</html>

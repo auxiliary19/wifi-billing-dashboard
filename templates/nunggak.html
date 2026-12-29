@@ -2,7 +2,8 @@
 <html lang="id" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <title>Daftar Nunggak - META ONE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Nunggak - META.NET</title>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- SweetAlert2 -->
@@ -326,6 +327,88 @@
             align-items: center;
             font-size: 13px;
         }
+        /* Smooth Animation & Transitions */
+        * {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Animated full-screen background (sama seperti login) */
+        body { isolation: isolate; }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -4%;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.25), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.20), transparent 45%),
+                url("/static/logo_wifi.png") center / cover no-repeat;
+            opacity: 0.18;
+            filter: blur(1px);
+            pointer-events: none;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(20, 184, 166, 0.10), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.10), transparent 40%),
+                linear-gradient(160deg, rgba(7, 11, 20, 0.55), rgba(7, 11, 20, 0.80));
+            pointer-events: none;
+        }
+        @keyframes appBgZoom {
+            0%   { transform: scale(1.02) translate3d(-1.5%, -1%, 0); }
+            50%  { transform: scale(1.08) translate3d(1.5%, 1%, 0); }
+            100% { transform: scale(1.04) translate3d(-1%, 1.5%, 0); }
+        }
+        @keyframes appGlowPulse {
+            0%   { opacity: 0.85; }
+            100% { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body::before, body::after { animation: none; }
+        }
+        .main-content { background: transparent !important; }
+
+        
+
+        /* Mobile Bottom Navigation Bar */
+        .mobile-bottom-nav {
+            display: none; position: fixed; bottom: 0; left: 0; right: 0;
+            height: 62px; background: rgba(10, 15, 28, 0.95); backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08); z-index: 1000;
+            justify-content: space-around; align-items: center; padding: 0 6px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+        }
+        .mobile-bottom-nav a {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 600;
+            gap: 3px; flex: 1; height: 100%; transition: color 0.2s ease;
+        }
+        .mobile-bottom-nav a.active { color: #14b8a6; }
+        .mobile-bottom-nav a i { width: 20px; height: 20px; }
+        @media (max-width: 640px) {
+            html, body { max-width: 100%; overflow-x: hidden; }
+            body { display: block; }
+            .sidebar { display: none !important; }
+            .mobile-menu-btn { display: none !important; }
+            .mobile-bottom-nav { display: flex !important; }
+            .main-content, .main-content.expanded {
+                margin-left: 0 !important; width: 100% !important;
+                padding: 16px 12px 80px 12px !important;
+            }
+            table {
+                display: block; width: 100%; overflow-x: auto;
+                -webkit-overflow-scrolling: touch; white-space: nowrap;
+            }
+        }
+        @media (max-width: 640px) {
+            .mobile-bottom-nav a { font-size: 9px; gap: 2px; min-width: 0; }
+            .mobile-bottom-nav a span { white-space: nowrap; }
+            .mobile-bottom-nav a i { width: 19px; height: 19px; }
+        }
     </style>
 </head>
 <body>
@@ -334,7 +417,7 @@
     <div class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
-            <span class="sidebar-text-label">META ONE</span>
+            <span class="sidebar-text-label">META.NET</span>
         </div>
         <div class="sidebar-toggle-wrap">
             <button onclick="toggleSidebar()" class="btn-toggle" title="Toggle Sidebar">
@@ -344,8 +427,13 @@
         <div class="sidebar-menu">
             <div class="menu-label">Utama</div>
             <a href="/" title="Executive Dashboard"><i data-lucide="layout-dashboard" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Executive Dashboard</span></a>
+            <a href="/pelanggan" title="Daftar Pelanggan"><i data-lucide="contact" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Pelanggan</span></a>
             <a href="/arsip" title="Arsip Bulanan"><i data-lucide="folder-archive" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Arsip Bulanan</span></a>
             <a href="/nunggak" class="active" title="Daftar Nunggak"><i data-lucide="alert-triangle" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Nunggak</span></a>
+<a href="/mikrotik" title="Hotspot & Voucher"><i data-lucide="wifi" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Hotspot & Voucher</span></a>
+            <a href="/pengaturan" title="Pengaturan"><i data-lucide="settings" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Pengaturan</span></a>
+
+            <a href="/logout" title="Logout"><i data-lucide="log-out" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Logout</span></a>
         </div>
     </div>
 
@@ -479,5 +567,28 @@
             }
         });
     </script>
+
+
+    <nav class="mobile-bottom-nav">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="/pelanggan" class="{% if request.path.startswith('/pelanggan') %}active{% endif %}">
+            <i data-lucide="contact"></i><span>Pelanggan</span>
+        </a>
+        <a href="/arsip" class="{% if request.path.startswith('/arsip') %}active{% endif %}">
+            <i data-lucide="folder-archive"></i><span>Arsip</span>
+        </a>
+        <a href="/mikrotik" class="{% if request.path.startswith('/mikrotik') %}active{% endif %}">
+            <i data-lucide="wifi"></i><span>MikroTik</span>
+        </a>
+        <a href="/nunggak" class="{% if request.path.startswith('/nunggak') %}active{% endif %}">
+            <i data-lucide="alert-triangle"></i><span>Nunggak</span>
+        </a>
+        <a href="/pengaturan" class="{% if request.path.startswith('/pengaturan') %}active{% endif %}">
+            <i data-lucide="settings"></i><span>Atur</span>
+        </a>
+    </nav>
+
 </body>
 </html>

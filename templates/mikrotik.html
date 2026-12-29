@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mikrotik Hotspot - BILLING</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --bg-main: #070b14;
+            --sidebar-bg: #04060b;
+            --sidebar-text: #94a3b8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #14b8a6;
+            --primary-hover: #0d9488;
+            --card-bg: linear-gradient(145deg, rgba(22, 34, 52, 0.85), rgba(9, 15, 27, 0.94));
+            --shadow-3d: 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+            --sidebar-width: 260px;
+            --sidebar-collapsed: 76px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            margin: 0; display: flex; min-height: 100vh;
+        }
+
+        /* Sidebar 3D Collapsible */
+        .sidebar {
+            width: var(--sidebar-width); background: var(--sidebar-bg); color: var(--sidebar-text);
+            display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0;
+            z-index: 100; border-right: 1px solid var(--border-color);
+            transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 10px 0 35px rgba(0,0,0,0.6); overflow: hidden;
+        }
+        .sidebar.collapsed { width: var(--sidebar-collapsed); }
+        .sidebar-brand {
+            padding: 22px 20px; font-size: 16px; font-weight: 800; color: white;
+            display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(15, 23, 42, 0.6); height: 77px; white-space: nowrap;
+        }
+        .sidebar-toggle-wrap { padding: 12px 16px; display: flex; align-items: center; height: 60px; }
+        .sidebar.collapsed .sidebar-toggle-wrap { justify-content: center; padding: 12px 0; }
+        .btn-toggle {
+            background: linear-gradient(145deg, #1e293b, #0f172a); border: 1px solid var(--border-color);
+            color: var(--sidebar-text); cursor: pointer; padding: 8px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .btn-toggle:hover { color: white; transform: translateY(-2px); }
+        .sidebar-menu { padding: 0 12px; overflow-y: auto; flex: 1; white-space: nowrap; }
+        .menu-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: #64748b; margin: 18px 10px 8px 10px; font-weight: 700; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+            color: var(--sidebar-text); text-decoration: none; border-radius: 12px;
+            margin-bottom: 6px; font-size: 13px; font-weight: 500; transition: all 0.25s ease;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(20, 184, 166, 0.18); color: #14b8a6;
+        }
+        .sidebar.collapsed a { justify-content: center; padding: 12px; }
+        .sidebar.collapsed a span.sidebar-text-label, .sidebar.collapsed .menu-label, .sidebar.collapsed .sidebar-brand span {
+            opacity: 0; pointer-events: none; width: 0; display: none; overflow: hidden;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width); flex: 1; padding: 30px 40px; box-sizing: border-box;
+            transition: margin-left 0.35s cubic-bezier(0.16, 1, 0.3, 1); min-height: 100vh;
+        }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed); }
+
+        .section-box {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 20px; padding: 26px; box-shadow: var(--shadow-3d); margin-bottom: 26px;
+        }
+        .form-input, .form-select {
+            padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color);
+            background: rgba(8, 13, 24, 0.9); color: white; outline: none; width: 100%;
+            font-size: 14px;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16);
+        }
+        .btn-3d {
+            background: linear-gradient(145deg, #14b8a6, #0d9488); color: white; border: none;
+            padding: 12px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; display: inline-flex;
+            align-items: center; gap: 8px; box-shadow: 0 6px 15px rgba(13, 148, 136, 0.35);
+            font-size: 14px;
+        }
+        .btn-3d:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+        /* Voucher Horizontal Bar (ala Tambah Pelanggan Baru) */
+        .voucher-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 0.7fr 1fr;
+            gap: 14px;
+            align-items: center;
+            margin-top: 14px;
+        }
+
+        /* Header Daftar User + Search */
+        .list-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+        .list-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge-count {
+            background: rgba(20, 184, 166, 0.16);
+            color: #2dd4bf;
+            border: 1px solid rgba(20, 184, 166, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .search-box {
+            position: relative;
+            min-width: 280px;
+        }
+        .search-box input {
+            padding: 10px 16px 10px 38px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: rgba(8, 13, 24, 0.9);
+            color: var(--text-main);
+            width: 100%;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-box input:focus { border-color: var(--primary); }
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+
+        /* Grid Kartu User (disesuaikan dengan foto index.html) */
+        .user-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .user-card {
+            background: linear-gradient(165deg, rgba(16, 27, 45, 0.95), rgba(8, 13, 24, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+           border-radius: 16px;
+    padding: 20px 14px 18px 14px;
+    text-align: center;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+        }
+        .user-card:hover {
+    border-color: rgba(20, 184, 166, 0.75);
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.45), 0 16px 32px rgba(13, 148, 136, 0.16);
+}
+        .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(45, 212, 191, 0.65);
+    background: rgba(20, 184, 166, 0.08);
+    color: #2dd4bf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+        .user-name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #ffffff;
+    margin: 0 0 6px 0;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+        .user-id-pill {
+    display: inline-block;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #94a3b8;
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+        .user-meta-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 4px 14px 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 4px;
+}
+        .meta-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+}
+.meta-value {
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+        .user-meta-row > div { min-width: 0; }
+        .meta-uptime { color: #f8fafc; }
+        .meta-status { color: #fb7185; }
+        .meta-traffic { color: #34d399; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; word-break: break-word; font-size: 10.5px; }
+
+        .card-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-top: 4px;
+}
+.btn-pill {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+}
+        .btn-copy {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .btn-detail {
+            background: rgba(59, 130, 246, 0.22);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.38);
+        }
+        .btn-kick {
+            background: rgba(244, 63, 94, 0.22);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.38);
+        }
+        .btn-pill:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 20px;
+            border: 1px dashed var(--border-color);
+            border-radius: 16px;
+        }
+
+        /* Smooth Animation & Transitions */
+        * {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media (max-width: 1440px) {
+    .user-cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1180px) {
+    .user-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .voucher-grid { grid-template-columns: 1fr 1fr; }
+    .user-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    body {
+        display: block;
+        overflow-x: hidden;
+    }
+    .sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width);
+    }
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+    .main-content,
+    .main-content.expanded {
+        padding: 18px 14px;
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+    form[action="/mikrotik"],
+    .voucher-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .user-cards-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .card-actions {
+        flex-wrap: wrap;
+    }
+    .btn-pill {
+        flex: 1 1 30%;
+    }
+    .search-box {
+        width: 100%;
+        min-width: 0;
+    }
+    .mobile-menu-btn {
+        display: flex !important;
+    }
+    .main-content {
+        padding-top: 62px;
+    }
+    .sidebar {
+        z-index: 1000;
+    }
+    .sidebar.mobile-open {
+        box-shadow: 12px 0 40px rgba(0,0,0,0.75);
+    }
+}
+
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 1001;
+            width: 44px;
+            height: 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+        }
+
+        /* Animated full-screen background (sama seperti login) */
+        body { isolation: isolate; }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -4%;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.25), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.20), transparent 45%),
+                url("/static/logo_wifi.png") center / cover no-repeat;
+            opacity: 0.18;
+            filter: blur(1px);
+            pointer-events: none;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(20, 184, 166, 0.10), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.10), transparent 40%),
+                linear-gradient(160deg, rgba(7, 11, 20, 0.55), rgba(7, 11, 20, 0.80));
+            pointer-events: none;
+        }
+        @keyframes appBgZoom {
+            0%   { transform: scale(1.02) translate3d(-1.5%, -1%, 0); }
+            50%  { transform: scale(1.08) translate3d(1.5%, 1%, 0); }
+            100% { transform: scale(1.04) translate3d(-1%, 1.5%, 0); }
+        }
+        @keyframes appGlowPulse {
+            0%   { opacity: 0.85; }
+            100% { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body::before, body::after { animation: none; }
+        }
+        .main-content { background: transparent !important; }
+
+        /* Mobile Bottom Navigation Bar */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 62px;
+            background: rgba(10, 15, 28, 0.95);
+            backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 6px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+        }
+        .mobile-bottom-nav a {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 600;
+            gap: 3px; flex: 1; height: 100%; transition: color 0.2s ease;
+        }
+        .mobile-bottom-nav a.active { color: #14b8a6; }
+        .mobile-bottom-nav a i { width: 20px; height: 20px; }
+        @media (max-width: 640px) {
+            .sidebar { display: none !important; }
+            .mobile-menu-btn { display: none !important; }
+            .mobile-bottom-nav { display: flex !important; }
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 16px 12px 80px 12px !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            html, body { max-width: 100%; overflow-x: hidden; }
+            table {
+                display: block;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                white-space: nowrap;
+            }
+        }
+        @media (max-width: 640px) {
+            .mobile-bottom-nav a { font-size: 9px; gap: 2px; min-width: 0; }
+            .mobile-bottom-nav a span { white-space: nowrap; }
+            .mobile-bottom-nav a i { width: 19px; height: 19px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tombol menu untuk HP -->
+    <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Buka menu">
+        <i data-lucide="menu" style="width: 22px; height: 22px;"></i>
+    </button>
+
+    <!-- Sidebar 3D -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+            <span class="sidebar-text-label">META.NET</span>
+        </div>
+        <div class="sidebar-toggle-wrap">
+            <button onclick="toggleSidebar()" class="btn-toggle" title="Toggle Sidebar">
+                <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-label">Utama</div>
+            <a href="/" title="Executive Dashboard"><i data-lucide="layout-dashboard" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Executive Dashboard</span></a>
+            <a href="/pelanggan" title="Daftar Pelanggan"><i data-lucide="contact" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Pelanggan</span></a>
+            <a href="/arsip" title="Arsip Bulanan"><i data-lucide="folder-archive" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Arsip Bulanan</span></a>
+            <a href="/nunggak" title="Daftar Nunggak"><i data-lucide="alert-triangle" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Nunggak</span></a>
+<a href="/mikrotik" class="active" title="Hotspot & Voucher"><i data-lucide="wifi" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Hotspot & Voucher</span></a>
+            <a href="/pengaturan" title="Pengaturan"><i data-lucide="settings" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Pengaturan</span></a>
+
+            <a href="/logout" title="Logout"><i data-lucide="log-out" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Logout</span></a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="overview-title" style="margin-bottom: 25px;">
+            <div style="font-size: 11px; text-transform: uppercase; color: #14b8a6; font-weight: 700; margin-bottom: 6px;">RouterOS Management</div>
+            <h1 style="margin: 0; font-size: 26px;">MikroTik Hotspot Monitor</h1>
+            <p style="color: var(--text-muted); font-size: 14px;">Pantau pengguna aktif dan buat voucher hotspot secara instan.</p>
+        </div>
+
+        <!-- Form Koneksi Router -->
+        <div class="section-box">
+            <h3 style="margin-top: 0; color: #14b8a6; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="settings"></i> Konfigurasi Koneksi Router
+            </h3>
+            <form action="/mikrotik" method="POST" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 15px;">
+                <input type="text" name="host" class="form-input" placeholder="IP Address (Cth: 30.40.60.1)" value="{{ config_m.host }}" required style="margin:0;">
+                <input type="text" name="username" class="form-input" placeholder="Username" value="{{ config_m.username }}" required style="margin:0;">
+                <input type="password" name="password" class="form-input" placeholder="Password" value="{{ config_m.password }}" style="margin:0;">
+                <button type="submit" class="btn-3d" style="justify-content: center;"><i data-lucide="plug"></i> Hubungkan</button>
+            </form>
+        </div>
+
+        {% if connected %}
+        {% set total_in = namespace(val=0) %}
+        {% set total_out = namespace(val=0) %}
+        {% for u in active_users %}
+            {% set total_in.val = total_in.val + (u.get('bytes-in', 0)|int) %}
+            {% set total_out.val = total_out.val + (u.get('bytes-out', 0)|int) %}
+        {% endfor %}
+        <!-- Ringkasan Statistik Router -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 26px;">
+            <div class="section-box" style="margin: 0; padding: 20px; display: flex; align-items: center; gap: 16px;">
+                <div style="background: rgba(20, 184, 166, 0.15); color: #14b8a6; width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="users" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">USER AKTIF</div>
+                    <div style="font-size: 22px; font-weight: 800; color: #f8fafc; margin-top: 2px;">{{ active_users|length }} <span style="font-size: 13px; font-weight: normal; color: var(--text-muted);">online</span></div>
+                </div>
+            </div>
+
+            <div class="section-box" style="margin: 0; padding: 20px; display: flex; align-items: center; gap: 16px;">
+                <div style="background: rgba(14, 165, 233, 0.15); color: #0ea5e9; width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="arrow-down-left" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">TOTAL DOWNLOAD (IN)</div>
+                    <div style="font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 2px;" data-raw-bytes="{{ total_in.val }}">--</div>
+                </div>
+            </div>
+
+            <div class="section-box" style="margin: 0; padding: 20px; display: flex; align-items: center; gap: 16px;">
+                <div style="background: rgba(16, 185, 129, 0.15); color: #10b981; width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="arrow-up-right" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">TOTAL UPLOAD (OUT)</div>
+                    <div style="font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 2px;" data-raw-bytes="{{ total_out.val }}">--</div>
+                </div>
+            </div>
+
+            <div class="section-box" style="margin: 0; padding: 20px; display: flex; align-items: center; gap: 16px;">
+                <div style="background: rgba(244, 63, 94, 0.15); color: #f43f5e; width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <i data-lucide="database" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">TOTAL USER HOTSPOT</div>
+                    <div style="font-size: 22px; font-weight: 800; color: #f8fafc; margin-top: 2px;">{{ all_users|length }} <span style="font-size: 13px; font-weight: normal; color: var(--text-muted);">terdaftar</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate Voucher (Horizontal Bar seperti Tambah Pelanggan Baru) -->
+        <div class="section-box">
+            <h3 style="margin: 0; color: #14b8a6; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="user-plus"></i> Buat Voucher Baru
+            </h3>
+            <form action="/mikrotik/voucher" method="POST" class="voucher-grid">
+                <input type="hidden" name="host" value="{{ config_m.host }}">
+                <input type="hidden" name="username" value="{{ config_m.username }}">
+                <input type="hidden" name="password" value="{{ config_m.password }}">
+
+                <select name="profile" class="form-select" aria-label="Pilih Profil Paket">
+                    {% for prof in profiles %}
+                    <option value="{{ prof.name }}">{{ prof.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <input type="text" name="prefix" class="form-input" value="v" placeholder="Prefix Username (cth: v)" required>
+
+                <input type="number" name="qty" class="form-input" value="1" min="1" max="50" placeholder="Jumlah" aria-label="Jumlah Voucher">
+
+                <button type="submit" class="btn-3d" style="justify-content: center;">
+                    <i data-lucide="save"></i> Generate Voucher
+                </button>
+            </form>
+        </div>
+
+        <!-- Daftar Profil / User Aktif (Grid Kartu per User seperti index.html) -->
+        <div class="section-box">
+            <div class="list-header">
+                <div class="list-title-group">
+                    <h3 style="margin: 0; color: #14b8a6; font-size: 17px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="contact"></i> Daftar Profil Pengguna Aktif
+                    </h3>
+                    <span class="badge-count" id="onlineBadge">{{ active_users|length }} Online</span>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="userSearchInput" placeholder="Cari nama user atau IP..." oninput="filterUserCards()">
+                </div>
+            </div>
+
+            <div class="user-cards-grid" id="userCardsGrid">
+                {% for u in active_users %}
+                {% set ip_clean = (u.address or '')|replace('`', '') %}
+                {% set b_in = u.get('bytes-in', '0') %}
+                {% set b_out = u.get('bytes-out', '0') %}
+                <div class="user-card"
+                     data-search="{{ (u.user ~ ' ' ~ ip_clean)|lower }}"
+                     data-user="{{ u.user }}"
+                     data-ip="{{ ip_clean }}"
+                     data-uptime="{{ u.uptime }}"
+                     data-bytes-in="{{ b_in }}"
+                     data-bytes-out="{{ b_out }}"
+                     data-mac="{{ u.get('mac-address', '-') }}">
+                    <div class="user-avatar">
+                        <i data-lucide="user" style="width: 28px; height: 28px;"></i>
+                    </div>
+
+                    <h4 class="user-name">{{ u.user }}</h4>
+                    <div class="user-id-pill">IP: {{ ip_clean or '-' }}</div>
+
+                    <div class="user-meta-row">
+                        <div>
+                            <div class="meta-label">Uptime</div>
+                            <div class="meta-value meta-uptime">{{ u.uptime or '-' }}</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">Realtime (Dn / Up)</div>
+                            <div class="meta-value meta-traffic" data-format-bytes="{{ b_in }}|{{ b_out }}">--</div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button type="button" class="btn-pill btn-copy" onclick="copyUserInfo('{{ u.user }}', '{{ ip_clean }}')">
+                            Salin
+                        </button>
+                        <button type="button" class="btn-pill btn-detail" onclick="showUserDetail(this.closest('.user-card'))">
+                            Detail
+                        </button>
+                        <button type="button" class="btn-pill btn-kick" data-user="{{ u.user }}" data-id="{{ u.get('.id', '') }}" onclick="kickUser(this.dataset.user, this.dataset.id)">
+                            Putus
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    Tidak ada pengguna aktif saat ini.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {# Daftar Semua User Hotspot #}
+        <div class="section-box">
+            <div class="list-header">
+                <div class="list-title-group">
+                    <h3 style="margin: 0; color: #14b8a6; font-size: 17px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="users"></i> Semua User Hotspot
+                    </h3>
+                    <span class="badge-count">{{ all_users|length }} User</span>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="allUserSearchInput" placeholder="Cari nama user..." oninput="filterAllUsers()">
+                </div>
+            </div>
+
+            <div class="user-cards-grid" id="allUsersGrid">
+                {% for u in all_users %}
+                {% set is_disabled = (u.disabled == 'true' or u.disabled == True) %}
+                <div class="user-card" data-search="{{ (u.name ~ ' ' ~ u.get('profile', ''))|lower }}">
+                    <div class="user-avatar">
+                        <i data-lucide="user" style="width: 28px; height: 28px;"></i>
+                    </div>
+                    <h4 class="user-name">{{ u.name }}</h4>
+                    <div class="user-id-pill">Profil: {{ u.get('profile', '-') }}</div>
+                    <div class="user-meta-row">
+                        <div>
+                            <div class="meta-label">Status</div>
+                            <div class="meta-value" style="color: {{ '#ef4444' if is_disabled else '#10b981' }}; font-weight: 700;">
+                                {{ 'Nonaktif' if is_disabled else 'Aktif' }}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="meta-label">Komentar</div>
+                            <div class="meta-value" style="font-size: 11px;">{{ u.get('comment', '-') or '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="btn-pill" style="background: {{ 'rgba(16,185,129,0.15)' if is_disabled else 'rgba(239,68,68,0.15)' }}; color: {{ '#10b981' if is_disabled else '#ef4444' }};"
+                                onclick="toggleHotspotUser('{{ u.get('.id', '') }}', {{ 'false' if is_disabled else 'true' }}, '{{ u.name }}')">
+                            {{ 'Aktifkan' if is_disabled else 'Nonaktifkan' }}
+                        </button>
+                        <button type="button" class="btn-pill btn-kick" onclick="deleteHotspotUser('{{ u.get('.id', '') }}', '{{ u.name }}')">
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    Belum ada user hotspot.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+
+            if (window.innerWidth <= 640) {
+                sidebar.classList.toggle('mobile-open');
+                return;
+            }
+
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function formatBytes(val) {
+            const n = Number(val) || 0;
+            if (n <= 0) return '0.00 MB';
+            return (n / 1048576).toFixed(2) + ' MB';
+        }
+
+        function filterUserCards() {
+            const q = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
+            const cards = document.querySelectorAll('#userCardsGrid .user-card');
+            let visible = 0;
+
+            cards.forEach(card => {
+                const match = (card.dataset.search || '').includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+
+            const badge = document.getElementById('onlineBadge');
+            if (badge) badge.textContent = `${visible} Online`;
+        }
+
+        function copyUserInfo(user, ip) {
+            const text = `${user} (${ip})`;
+            navigator.clipboard?.writeText(text);
+            Swal.fire({
+                icon: 'success',
+                title: 'Tersalin',
+                text,
+                timer: 1200,
+                showConfirmButton: false,
+                background: '#0f172a',
+                color: '#f8fafc'
+            });
+        }
+
+        function showUserDetail(card) {
+            const d = card.dataset;
+            Swal.fire({
+                title: d.user,
+                html: `
+                    <div style="text-align:left;font-size:14px;line-height:1.8;">
+                        <b>IP Address:</b> ${d.ip || '-'}<br>
+                        <b>MAC Address:</b> ${d.mac || '-'}<br>
+                        <b>Uptime:</b> ${d.uptime || '-'}<br>
+                        <b>Download (In):</b> ${formatBytes(d.bytesIn)}<br>
+                        <b>Upload (Out):</b> ${formatBytes(d.bytesOut)}
+                    </div>
+                `,
+                background: '#0f172a',
+                color: '#f8fafc',
+                confirmButtonColor: '#14b8a6'
+            });
+        }
+
+        function kickUser(username, sessionId) {
+            Swal.fire({
+                title: `Putuskan ${username}?`,
+                text: 'Sesi hotspot pengguna akan dikeluarkan dari MikroTik.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Putuskan',
+                cancelButtonText: 'Batal',
+                background: '#0f172a',
+                color: '#f8fafc',
+                confirmButtonColor: '#e11d48'
+            }).then(async (res) => {
+                if (!res.isConfirmed) return;
+
+                const body = new URLSearchParams({
+                    host: '{{ config_m.host }}',
+                    username: '{{ config_m.username }}',
+                    password: '{{ config_m.password }}',
+                    target_user: username,
+                    session_id: sessionId
+                });
+
+                try {
+                    const resp = await fetch('/mikrotik/kick', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body
+                    });
+                    if (resp.ok) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Terputus',
+                            text: `${username} berhasil diputus.`,
+                            timer: 1200,
+                            showConfirmButton: false,
+                            background: '#0f172a',
+                            color: '#f8fafc'
+                        }).then(() => window.location.reload());
+                    } else {
+                        const err = await resp.text();
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal Memutus',
+                            text: err || 'Terjadi kesalahan',
+                            background: '#0f172a',
+                            color: '#f8fafc'
+                        });
+                    }
+                } catch (e) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: e.message,
+                        background: '#0f172a',
+                        color: '#f8fafc'
+                    });
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+
+            if (localStorage.getItem('sidebar_collapsed') === 'true') {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (mainContent) mainContent.classList.add('expanded');
+            }
+
+            // Format traffic bytes -> diganti kecepatan real-time oleh pollRealtimeSpeed
+            document.querySelectorAll('[data-raw-bytes]').forEach(el => {
+                el.textContent = formatBytes(el.dataset.rawBytes);
+            });
+
+            // Kecepatan real-time per user: polling byte kumulatif tiap 3 detik
+            const speedState = {};
+            let speedFetching = false;
+
+            function formatSpeed(mbps) {
+                if (!isFinite(mbps) || mbps < 0) return '0 Kbps';
+                if (mbps >= 1) return mbps.toFixed(2) + ' Mbps';
+                const kbps = mbps * 1000;
+                if (kbps >= 10) return kbps.toFixed(0) + ' Kbps';
+                return kbps.toFixed(1) + ' Kbps';
+            }
+
+            async function pollRealtimeSpeed() {
+                if (speedFetching) return;
+                speedFetching = true;
+                try {
+                    const resp = await fetch('/api/mikrotik/active');
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+                    if (!data.terhubung) return;
+                    const now = performance.now() / 1000;
+                    const cards = {};
+                    document.querySelectorAll('#userCardsGrid .user-card').forEach(card => {
+                        cards[(card.dataset.user || '') + '|' + (card.dataset.ip || '')] = card;
+                    });
+                    data.users.forEach(u => {
+                        const key = u.user + '|' + u.ip;
+                        const card = cards[key];
+                        const prev = speedState[key];
+                        speedState[key] = { t: now, bin: u.bytes_in, bout: u.bytes_out };
+                        if (!card) return;
+                        const el = card.querySelector('.meta-traffic');
+                        if (!el) return;
+                        el.title = 'Total sesi: ' + formatBytes(u.bytes_in) + ' / ' + formatBytes(u.bytes_out);
+                        if (!prev) { el.textContent = '0 Kbps / 0 Kbps'; return; }
+                        const dt = now - prev.t;
+                        if (dt <= 0) return;
+                        const dIn = u.bytes_in - prev.bin;
+                        const dOut = u.bytes_out - prev.bout;
+                        const dnMbps = dIn > 0 ? (dIn * 8 / dt / 1e6) : 0;
+                        const upMbps = dOut > 0 ? (dOut * 8 / dt / 1e6) : 0;
+                        el.textContent = formatSpeed(dnMbps) + ' / ' + formatSpeed(upMbps);
+                    });
+                } catch (e) { /* abaikan gagal jaringan */ }
+                finally { speedFetching = false; }
+            }
+
+            setTimeout(() => {
+                pollRealtimeSpeed();
+                setInterval(pollRealtimeSpeed, 3000);
+            }, 1000);
+        });
+        function filterAllUsers() {
+            const q = (document.getElementById('allUserSearchInput')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('#allUsersGrid .user-card').forEach(card => {
+                card.style.display = (card.dataset.search || '').includes(q) ? '' : 'none';
+            });
+        }
+
+        async function toggleHotspotUser(userId, disable, nama) {
+            const label = disable ? 'Nonaktifkan' : 'Aktifkan';
+            const res = await Swal.fire({
+                title: `${label} ${nama}?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: `Ya, ${label}`,
+                cancelButtonText: 'Batal',
+                background: '#0f172a',
+                color: '#f8fafc',
+                confirmButtonColor: '#14b8a6'
+            });
+            if (!res.isConfirmed) return;
+
+            const resp = await fetch('/mikrotik/user/status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ user_id: userId, disabled: disable ? '1' : '0' })
+            });
+            if (resp.ok) {
+                Swal.fire({ icon: 'success', title: 'Berhasil', timer: 1000, showConfirmButton: false, background: '#0f172a', color: '#f8fafc' })
+                    .then(() => window.location.reload());
+            } else {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: await resp.text(), background: '#0f172a', color: '#f8fafc' });
+            }
+        }
+
+        async function deleteHotspotUser(userId, nama) {
+            const res = await Swal.fire({
+                title: `Hapus ${nama}?`,
+                text: 'User hotspot akan dihapus permanen dari MikroTik.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                background: '#0f172a',
+                color: '#f8fafc',
+                confirmButtonColor: '#e11d48'
+            });
+            if (!res.isConfirmed) return;
+
+            const resp = await fetch('/mikrotik/user/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ user_id: userId })
+            });
+            if (resp.ok) {
+                Swal.fire({ icon: 'success', title: 'Terhapus', timer: 1000, showConfirmButton: false, background: '#0f172a', color: '#f8fafc' })
+                    .then(() => window.location.reload());
+            } else {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: await resp.text(), background: '#0f172a', color: '#f8fafc' });
+            }
+        }
+
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 640) {
+                        const sidebarEl = document.getElementById('sidebar');
+                        sidebarEl?.classList.remove('mobile-open');
+                    }
+                });
+            });
+
+        // Auto-refresh setiap 15 detik jika terhubung
+        {% if connected %}
+        setTimeout(() => {
+            setInterval(() => {
+                // Jangan refresh jika user sedang membuka modal SweetAlert
+                if (document.querySelector('.swal2-container')) return;
+                fetch(window.location.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(r => r.text())
+                    .then(html => {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        
+                        // Perbarui grid user aktif
+                        const newActive = doc.getElementById('userCardsGrid');
+                        const currActive = document.getElementById('userCardsGrid');
+                        if (newActive && currActive) {
+                            currActive.innerHTML = newActive.innerHTML;
+                        }
+                        const newBadge = doc.getElementById('onlineBadge');
+                        const currBadge = document.getElementById('onlineBadge');
+                        if (newBadge && currBadge) {
+                            currBadge.textContent = newBadge.textContent;
+                        }
+                        // Perbarui ringkasan total download/upload
+                        ['data-raw-bytes'].forEach(sel => {
+                            const fresh = doc.querySelectorAll(`[${sel}]`);
+                            const cur = document.querySelectorAll(`[${sel}]`);
+                            fresh.forEach((el, i) => {
+                                if (cur[i]) cur[i].textContent = formatBytes(el.dataset.rawBytes);
+                            });
+                        });
+                        
+                        // Perbarui lucide icons pada elemen baru
+                        if (typeof lucide !== 'undefined') lucide.createIcons();
+                        // Kecepatan real-time diisi oleh pollRealtimeSpeed; cukup rapikan ikon
+                    }).catch(() => {});
+            }, 15000);
+        }, 15000);
+        {% endif %}
+    </script>
+
+    <nav class="mobile-bottom-nav">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="/pelanggan" class="{% if request.path.startswith('/pelanggan') %}active{% endif %}">
+            <i data-lucide="contact"></i><span>Pelanggan</span>
+        </a>
+        <a href="/arsip" class="{% if request.path.startswith('/arsip') %}active{% endif %}">
+            <i data-lucide="folder-archive"></i><span>Arsip</span>
+        </a>
+        <a href="/mikrotik" class="{% if request.path.startswith('/mikrotik') %}active{% endif %}">
+            <i data-lucide="wifi"></i><span>MikroTik</span>
+        </a>
+        <a href="/nunggak" class="{% if request.path.startswith('/nunggak') %}active{% endif %}">
+            <i data-lucide="alert-triangle"></i><span>Nunggak</span>
+        </a>
+        <a href="/pengaturan" class="{% if request.path.startswith('/pengaturan') %}active{% endif %}">
+            <i data-lucide="settings"></i><span>Atur</span>
+        </a>
+    </nav>
+
+</body>
+</html>

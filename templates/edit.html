@@ -2,7 +2,8 @@
 <html lang="id" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <title>Edit Pelanggan - META ONE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Pelanggan - META.NET</title>
     <!-- SweetAlert2 CDN -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
@@ -204,16 +205,8 @@
             </div>
             
             <div class="form-group">
-                <label>Pilih Paket Layanan</label>
-                <select name="paket">
-                    <option value="Internet OFF (Rp 35.000)" {% if pelanggan.paket == 'Internet OFF (Rp 35.000)' %}selected{% endif %}>Internet OFF (Rp 35.000)</option>
-                    <option value="Paket 25K (Rp 25.000)" {% if pelanggan.paket == 'Paket 25K (Rp 25.000)' %}selected{%endif %}>Paket 25K (Rp 25.000)</option>
-                    <option value="Internet 30K (Rp 30.000)" {% if '30K' in pelanggan.paket %}selected{% endif %}>Internet 30K (Rp 30.000)</option>
-                    <option value="Paket 35K (Rp 35.000)" {% if pelanggan.paket == 'Paket 35K (Rp 35.000)' %}selected{% endif %}>Paket 35K (Rp 35.000)</option>
-                    <option value="Paket 50K (Rp 50.000)" {% if pelanggan.paket == 'Paket 50K (Rp 50.000)' %}selected{% endif %}>Paket 50K (Rp 50.000)</option>
-                    <option value="Paket 60K (Rp 60.000)" {% if pelanggan.paket == 'Paket 60K (Rp 60.000)' %}selected{% endif %}>Paket 60K (Rp 60.000)</option>
-                    <option value="Paket 100K (Rp 100.000)" {% if pelanggan.paket == 'Paket 100K (Rp 100.000)' %}selected{% endif %}>Paket 100K (Rp 100.000)</option>
-                </select>
+                <label>Paket Layanan (tulis nominal harga)</label>
+                <input type="text" name="paket" value="{{ pelanggan.harga }}" placeholder="cth. 70000 (otomatis Paket 70K)" inputmode="numeric" required style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color, rgba(255,255,255,0.08)); background: rgba(2,6,23,0.6); color: inherit; font-size: 14px; outline: none;">
             </div>
             
             <div class="status-badge-box">

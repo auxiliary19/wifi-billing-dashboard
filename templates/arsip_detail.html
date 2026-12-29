@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Arsip {{ arsip.bulan }} - META.NET</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --sidebar-bg: #060913;
+            --sidebar-text: #94a3b8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #38bdf8;
+            --card-bg: linear-gradient(145deg, #1e293b, #0f172a);
+            --shadow-3d: 0 15px 35px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            --sidebar-width: 260px;
+            --sidebar-collapsed: 76px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            z-index: 100;
+            box-shadow: 6px 0 25px rgba(0,0,0,0.4);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar.collapsed { width: var(--sidebar-collapsed); }
+        .sidebar-brand {
+            padding: 22px 20px;
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(15, 23, 42, 0.5);
+            white-space: nowrap;
+        }
+        .sidebar.collapsed .sidebar-brand span,
+        .sidebar.collapsed .menu-label,
+        .sidebar.collapsed .sidebar-text-label { display: none !important; }
+        .sidebar.collapsed .sidebar-brand { justify-content: center; padding: 22px 10px; }
+        .sidebar-toggle-wrap { padding: 15px 20px; display: flex; align-items: center; }
+        .sidebar.collapsed .sidebar-toggle-wrap { justify-content: center; padding: 15px 10px; }
+        .btn-toggle {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid var(--border-color);
+            color: var(--sidebar-text);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: 0.2s;
+        }
+        .btn-toggle:hover { color: white; transform: translateY(-2px); }
+        .sidebar-menu { padding: 0 12px; overflow-y: auto; flex: 1; white-space: nowrap; }
+        .menu-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+            margin: 18px 10px 8px 10px;
+            font-weight: 700;
+        }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .sidebar a:hover { background: rgba(255, 255, 255, 0.05); color: #ffffff; transform: translateX(4px); }
+        .sidebar a.active {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 #38bdf8, 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .sidebar.collapsed a { justify-content: center; padding: 12px; }
+        .sidebar.collapsed a i { margin-right: 0 !important; }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 30px 40px;
+            background: var(--bg-main);
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed); }
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .breadcrumb { font-size: 13px; color: var(--text-muted); }
+        .breadcrumb span { color: var(--text-main); font-weight: 600; }
+        .overview-title { margin-bottom: 25px; }
+        .overview-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #38bdf8;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .overview-title h1 { margin: 0 0 6px 0; font-size: 26px; font-weight: 800; }
+        .overview-title p { margin: 0; font-size: 14px; color: var(--text-muted); }
+        .section-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--shadow-3d);
+            margin-bottom: 30px;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        th { background-color: rgba(15, 23, 42, 0.6); font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        .pill { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; }
+        .pill-lunas { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .pill-belum { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .btn-bayar {
+            background: rgba(16, 185, 129, 0.18);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-bayar:hover { background: rgba(16, 185, 129, 0.35); color: #fff; }
+        .search-input {
+            width: 100%;
+            max-width: 320px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(11, 17, 32, 0.8);
+            color: #fff;
+            outline: none;
+            font-size: 13px;
+        }
+        .search-input:focus { border-color: #38bdf8; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+        .summary-card { background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 18px; }
+        .summary-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); font-weight: 700; }
+        .summary-card .value { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+        /* Animated full-screen background (sama seperti login) */
+        body { isolation: isolate; }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -4%;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.25), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.20), transparent 45%),
+                url("/static/logo_wifi.png") center / cover no-repeat;
+            opacity: 0.18;
+            filter: blur(1px);
+            pointer-events: none;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(20, 184, 166, 0.10), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.10), transparent 40%),
+                linear-gradient(160deg, rgba(7, 11, 20, 0.55), rgba(7, 11, 20, 0.80));
+            pointer-events: none;
+        }
+        @keyframes appBgZoom {
+            0%   { transform: scale(1.02) translate3d(-1.5%, -1%, 0); }
+            50%  { transform: scale(1.08) translate3d(1.5%, 1%, 0); }
+            100% { transform: scale(1.04) translate3d(-1%, 1.5%, 0); }
+        }
+        @keyframes appGlowPulse {
+            0%   { opacity: 0.85; }
+            100% { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body::before, body::after { animation: none; }
+        }
+        .main-content { background: transparent !important; }
+
+        
+
+        /* Mobile Bottom Navigation Bar */
+        .mobile-bottom-nav {
+            display: none; position: fixed; bottom: 0; left: 0; right: 0;
+            height: 62px; background: rgba(10, 15, 28, 0.95); backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08); z-index: 1000;
+            justify-content: space-around; align-items: center; padding: 0 6px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+        }
+        .mobile-bottom-nav a {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 600;
+            gap: 3px; flex: 1; height: 100%; transition: color 0.2s ease;
+        }
+        .mobile-bottom-nav a.active { color: #14b8a6; }
+        .mobile-bottom-nav a i { width: 20px; height: 20px; }
+        @media (max-width: 640px) {
+            html, body { max-width: 100%; overflow-x: hidden; }
+            body { display: block; }
+            .sidebar { display: none !important; }
+            .mobile-menu-btn { display: none !important; }
+            .mobile-bottom-nav { display: flex !important; }
+            .main-content, .main-content.expanded {
+                margin-left: 0 !important; width: 100% !important;
+                padding: 16px 12px 80px 12px !important;
+            }
+            table {
+                display: block; width: 100%; overflow-x: auto;
+                -webkit-overflow-scrolling: touch; white-space: nowrap;
+            }
+        }
+        @media (max-width: 640px) {
+            .mobile-bottom-nav a { font-size: 9px; gap: 2px; min-width: 0; }
+            .mobile-bottom-nav a span { white-space: nowrap; }
+            .mobile-bottom-nav a i { width: 19px; height: 19px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+            <span class="sidebar-text-label">META.NET</span>
+        </div>
+        <div class="sidebar-toggle-wrap">
+            <button onclick="toggleSidebar()" class="btn-toggle" title="Toggle Sidebar">
+                <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-label">Utama</div>
+            <a href="/" title="Executive Dashboard"><i data-lucide="layout-dashboard" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Executive Dashboard</span></a>
+            <a href="/pelanggan" title="Daftar Pelanggan"><i data-lucide="contact" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Pelanggan</span></a>
+            <a href="/arsip" class="active" title="Arsip Bulanan"><i data-lucide="folder-archive" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Arsip Bulanan</span></a>
+            <a href="/nunggak" title="Daftar Nunggak"><i data-lucide="alert-triangle" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Nunggak</span></a>
+<a href="/mikrotik" title="Hotspot & Voucher"><i data-lucide="wifi" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Hotspot & Voucher</span></a>
+            <a href="/pengaturan" title="Pengaturan"><i data-lucide="settings" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Pengaturan</span></a>
+            <a href="/logout" title="Logout"><i data-lucide="log-out" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Logout</span></a>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="top-header">
+            <div class="breadcrumb">
+                Workspace / <span>Arsip Bulanan</span> / <span>{{ arsip.bulan }}</span>
+            </div>
+            <a href="/arsip" style="font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 600;">← Kembali ke Arsip</a>
+        </div>
+
+        <div class="overview-title">
+            <div class="overview-label">Detail Arsip Bulanan</div>
+            <h1>Rekapan {{ arsip.bulan }}</h1>
+            <p>Daftar pelanggan dan status pembayaran pada bulan tersebut. Pembayaran yang dicatat di sini hanya memperbarui arsip bulan ini.</p>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="label">Total Pelanggan</div>
+                <div class="value">{{ arsip.total_pelanggan }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Lunas Bayar</div>
+                <div class="value" style="color:#10b981;" id="sumLunas">{{ arsip.lunas }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Belum Bayar</div>
+                <div class="value" style="color:#ef4444;" id="sumBelum">{{ arsip.belum }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Uang Terkumpul</div>
+                <div class="value" style="color:#10b981;" id="sumTerkumpul">{{ arsip.terkumpul }}</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Tagihan Tertunda</div>
+                <div class="value" style="color:#ef4444;" id="sumTertunda">{{ arsip.tertunda }}</div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; display:flex; align-items:center; gap:8px;">
+                    <i data-lucide="users" style="width:18px; height:18px; color:#38bdf8;"></i> Daftar Pelanggan {{ arsip.bulan }}
+                </h3>
+                <input type="text" class="search-input" id="searchArsip" placeholder="Cari nama pelanggan..." oninput="filterArsip()">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Pelanggan</th>
+                        <th>Nominal Tagihan</th>
+                        <th>Status</th>
+                        <th style="text-align:center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="arsipTableBody">
+                    {% for s in snapshot %}
+                    <tr data-nama="{{ (s.nama or '')|lower }}">
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ s.nama }}</strong></td>
+                        <td>Rp {{ "{:,}".format(s.harga|int).replace(",", ".") }}</td>
+                        <td>
+                            {% if s.status == 'Lunas' %}
+                            <span class="pill pill-lunas">Lunas</span>
+                            {% else %}
+                            <span class="pill pill-belum">Belum Bayar</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align:center;">
+                            {% if s.status == 'Lunas' %}
+                            <span style="color: var(--text-muted); font-size: 12px;">—</span>
+                            {% else %}
+                            <button type="button" class="btn-bayar" onclick="bayarArsip({{ s.id }}, '{{ (s.nama or '')|e }}')">Bayar</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; color: var(--text-muted); padding: 40px;">Snapshot arsip ini kosong.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function filterArsip() {
+            const q = (document.getElementById('searchArsip')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('#arsipTableBody tr[data-nama]').forEach(tr => {
+                tr.style.display = (tr.dataset.nama || '').includes(q) ? '' : 'none';
+            });
+        }
+
+        async function bayarArsip(pelangganId, nama) {
+            const konfirmasi = await Swal.fire({
+                title: 'Catat Pembayaran?',
+                text: `${nama} akan ditandai Lunas di arsip {{ arsip.bulan }}.`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Bayar',
+                cancelButtonText: 'Batal',
+                background: '#1e293b',
+                color: '#f8fafc'
+            });
+            if (!konfirmasi.isConfirmed) return;
+            try {
+                const resp = await fetch('/arsip/{{ arsip.id }}/bayar/' + pelangganId, { method: 'POST' });
+                const data = await resp.json();
+                if (data.ok) {
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil Dicatat',
+                        text: 'Status di arsip diperbarui menjadi Lunas.',
+                        timer: 900,
+                        showConfirmButton: false,
+                        background: '#1e293b',
+                        color: '#f8fafc'
+                    });
+                    location.reload();
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: data.error || 'Terjadi kesalahan', background: '#1e293b', color: '#f8fafc' });
+                }
+            } catch (e) {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: 'Tidak dapat menghubungi server', background: '#1e293b', color: '#f8fafc' });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+            if (localStorage.getItem('sidebar_collapsed') === 'true') {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (mainContent) mainContent.classList.add('expanded');
+            }
+        });
+    </script>
+
+
+    <nav class="mobile-bottom-nav">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="/pelanggan" class="{% if request.path.startswith('/pelanggan') %}active{% endif %}">
+            <i data-lucide="contact"></i><span>Pelanggan</span>
+        </a>
+        <a href="/arsip" class="{% if request.path.startswith('/arsip') %}active{% endif %}">
+            <i data-lucide="folder-archive"></i><span>Arsip</span>
+        </a>
+        <a href="/mikrotik" class="{% if request.path.startswith('/mikrotik') %}active{% endif %}">
+            <i data-lucide="wifi"></i><span>MikroTik</span>
+        </a>
+        <a href="/nunggak" class="{% if request.path.startswith('/nunggak') %}active{% endif %}">
+            <i data-lucide="alert-triangle"></i><span>Nunggak</span>
+        </a>
+        <a href="/pengaturan" class="{% if request.path.startswith('/pengaturan') %}active{% endif %}">
+            <i data-lucide="settings"></i><span>Atur</span>
+        </a>
+    </nav>
+
+</body>
+</html>

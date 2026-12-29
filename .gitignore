@@ -1,6 +1,8 @@
 # Abaikan data pribadi/database lokal
 data_pelanggan.py
 data_arsip.py
+billing_meta.db
+billing_meta.db-*
 __pycache__/
 .env
 venv/

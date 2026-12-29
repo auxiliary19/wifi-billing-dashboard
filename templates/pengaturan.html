@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>META.NET - Pengaturan</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v=7">
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover;">
+            <span class="sidebar-text-label">META.NET</span>
+        </div>
+        <div class="sidebar-toggle-wrap">
+            <button onclick="toggleSidebar()" class="btn-toggle" title="Toggle Sidebar">
+                <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-label">Utama</div>
+            <a href="/" title="Executive Dashboard"><i data-lucide="layout-dashboard" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Executive Dashboard</span></a>
+            <a href="/pelanggan" title="Daftar Pelanggan"><i data-lucide="contact" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Pelanggan</span></a>
+            <a href="/arsip" title="Arsip Bulanan"><i data-lucide="folder-archive" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Arsip Bulanan</span></a>
+            <a href="/nunggak" title="Daftar Nunggak"><i data-lucide="alert-triangle" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Daftar Nunggak</span></a>
+<a href="/mikrotik" title="Hotspot & Voucher"><i data-lucide="wifi" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Hotspot & Voucher</span></a>
+            <a href="/pengaturan" class="active" title="Pengaturan"><i data-lucide="settings" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Pengaturan</span></a>
+            <a href="/logout" title="Logout"><i data-lucide="log-out" style="width: 20px; height: 20px; flex-shrink: 0;"></i> <span class="sidebar-text-label">Logout</span></a>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="top-header">
+            <div class="breadcrumb">Workspace / <span>Pengaturan</span></div>
+        </div>
+
+        <div class="overview-title">
+            <div class="overview-label">Konfigurasi Sistem</div>
+            <h1>Pengaturan</h1>
+            <p>Ubah password admin dan kredensial koneksi router MikroTik.</p>
+        </div>
+
+        {% if pesan %}
+        <div class="section-box" style="padding: 14px 20px; border-color: rgba(16,185,129,0.4); color: #10b981; font-weight: 600; font-size: 13px;">
+            ✓ {{ pesan }}
+        </div>
+        {% endif %}
+        {% if error %}
+        <div class="section-box" style="padding: 14px 20px; border-color: rgba(239,68,68,0.4); color: #ef4444; font-weight: 600; font-size: 13px;">
+            ✗ {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="section-box">
+            <h3 style="margin: 0 0 18px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="key-round" style="width: 18px; height: 18px; color: #14b8a6;"></i> Ganti Username & Password Admin
+            </h3>
+            <form method="POST" style="display: flex; flex-direction: column; gap: 12px; max-width: 420px;">
+                <input type="hidden" name="aksi" value="password">
+                <input type="text" name="username_baru" class="form-input" placeholder="Username admin" value="{{ session.username }}" required>
+                <input type="password" name="password_lama" class="form-input" placeholder="Password lama (wajib)" required>
+                <input type="password" name="password_baru" class="form-input" placeholder="Password baru (kosongkan jika tidak ganti)">
+                <input type="password" name="password_konfirmasi" class="form-input" placeholder="Ulangi password baru">
+                <button type="submit" class="btn-3d" style="align-self: flex-start;"><i data-lucide="save" style="width: 16px; height: 16px;"></i> Simpan Akun</button>
+            </form>
+            <p style="margin: 12px 0 0; font-size: 12px; color: var(--text-muted);">Isi password baru hanya jika ingin mengganti password.</p>
+        </div>
+
+        <div class="section-box">
+            <h3 style="margin: 0 0 18px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="router" style="width: 18px; height: 18px; color: #14b8a6;"></i> Koneksi MikroTik
+            </h3>
+            <form method="POST" style="display: flex; flex-direction: column; gap: 12px; max-width: 420px;">
+                <input type="hidden" name="aksi" value="mikrotik">
+                <input type="text" name="host" class="form-input" placeholder="IP Router (mis. 192.168.88.1)" value="{{ m_host }}" required>
+                <input type="text" name="username" class="form-input" placeholder="Username API" value="{{ m_user }}" required>
+                <input type="password" name="password" class="form-input" placeholder="{{ 'Password tersimpan — isi hanya untuk mengganti' if m_pass_set else 'Password API' }}">
+                <button type="submit" class="btn-3d" style="align-self: flex-start;"><i data-lucide="save" style="width: 16px; height: 16px;"></i> Simpan Koneksi</button>
+            </form>
+            <p style="margin: 12px 0 0; font-size: 12px; color: var(--text-muted);">Kosongkan field password jika tidak ingin mengganti password yang sudah tersimpan.</p>
+        </div>
+
+        <p align="center" style="color: #00a7aa; font-size: 14px; margin-top: 40px; margin-bottom: 20px;">
+            Developed with 💻 by Auxiliary<br>
+            Powered by Hermes Agent · All rights reserved
+        </p>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+            if (localStorage.getItem('sidebar_collapsed') === 'true') {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = document.getElementById('mainContent');
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (mainContent) mainContent.classList.add('expanded');
+            }
+        });
+    </script>
+
+
+    <nav class="mobile-bottom-nav">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="/pelanggan" class="{% if request.path.startswith('/pelanggan') %}active{% endif %}">
+            <i data-lucide="contact"></i><span>Pelanggan</span>
+        </a>
+        <a href="/arsip" class="{% if request.path.startswith('/arsip') %}active{% endif %}">
+            <i data-lucide="folder-archive"></i><span>Arsip</span>
+        </a>
+        <a href="/mikrotik" class="{% if request.path.startswith('/mikrotik') %}active{% endif %}">
+            <i data-lucide="wifi"></i><span>MikroTik</span>
+        </a>
+        <a href="/nunggak" class="{% if request.path.startswith('/nunggak') %}active{% endif %}">
+            <i data-lucide="alert-triangle"></i><span>Nunggak</span>
+        </a>
+        <a href="/pengaturan" class="{% if request.path.startswith('/pengaturan') %}active{% endif %}">
+            <i data-lucide="settings"></i><span>Atur</span>
+        </a>
+    </nav>
+
+</body>
+</html>
