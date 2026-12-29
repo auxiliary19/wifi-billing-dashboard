@@ -9,3 +9,8 @@ venv/
 .venv/
 .idea/
 .vscode/
+billing_meta.db*
+cloudflared.exe
+static/landing-pages/
+static/sketchbook/
+static/*.json
